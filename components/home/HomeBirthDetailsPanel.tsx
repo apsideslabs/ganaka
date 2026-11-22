@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { BirthTimeGradePicker } from '@/components/ui/BirthTimeGradePicker';
+import { getBirthTimeGrade, setBirthTimeGrade } from '@/lib/jyotisha/birth-time-grade-store';
 import { useRouter } from 'next/navigation';
 import {
   MapPin,
@@ -57,6 +59,10 @@ export function HomeBirthDetailsPanel() {
   const [chartName, setChartName] = useState<string>('');
   const [dob, setDob] = useState<Date | null>(null);
   const [tob, setTob] = useState<TimeValue | null>(null);
+  // How reliable the recorded time is. The engine searches the band this implies
+  // rather than treating every birth time as exact.
+  const [timeGrade, setTimeGrade] = useState(() => getBirthTimeGrade());
+  useEffect(() => { setBirthTimeGrade(timeGrade); }, [timeGrade]);
 
   // Location States
   const [selectedCity, setSelectedCity] = useState<CityLocation | null>(null);
@@ -490,6 +496,8 @@ export function HomeBirthDetailsPanel() {
               placeholder="Select exact birth time..."
               required
             />
+
+            <BirthTimeGradePicker value={timeGrade} onChange={setTimeGrade} />
           </div>
         </div>
 

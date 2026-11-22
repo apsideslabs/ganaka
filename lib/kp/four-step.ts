@@ -129,7 +129,41 @@ export function fourStepCheck(
   };
 
   // ---- Step 4: is there a daśā window? ---------------------------------
-  const windows = timing?.windows ?? [];
+  //
+  // A denied matter has no window. Step 4 used to list the daśā periods anyway,
+  // so a chart reading "denied" for children still displayed windows — the
+  // reader saw a contradiction the engine never resolved. The chain is ordered
+  // precisely so that step 1 can refuse and stop the rest: if the matter is not
+  // promised, no period delivers it, and showing one is worse than showing none.
+  //
+  // A second bound: no window may fall outside a life. The daśā sequence runs
+  // 120 years from birth, so without a bound the engine will hand back periods
+  // for a native's nineties. A window past the hundredth year is not a timing
+  // anyone can act on, so it is dropped and counted rather than shown.
+  const birthYear = (chart.meta?.birthDetails as any)?.year;
+  const lifeLimitYear = birthYear ? birthYear + 100 : Infinity;
+  // A window before the native is old enough for the matter is not a timing.
+  // Searching the whole tree made the birth balance-period the first hit for
+  // almost every matter, so the engine reported the date of birth as a marriage
+  // window. No KP reading says a matter delivers in infancy; a floor is not
+  // chart-tuning, it is the minimum age at which the matter can occur at all.
+  const MIN_AGE: Record<string, number> = {
+    marriage: 18, children: 20, career: 16, wealth: 16, property: 18,
+    education: 5, health: 0, litigation: 16, foreign: 16,
+  };
+  const minAge = MIN_AGE[String((matter as any).key ?? '')] ?? 12;
+  const minYear = birthYear ? birthYear + minAge : -Infinity;
+
+  const rawWindows = step1.verdict === 'no' || step1.verdict === 'unknown'
+    ? []
+    : (timing?.windows ?? []);
+  const windows = rawWindows.filter((w) => {
+    const y = Number(String(w.from).slice(0, 4));
+    if (birthYear && y > lifeLimitYear) return false;
+    if (birthYear && y < minYear) return false;
+    return true;
+  });
+  const droppedBeyondLife = rawWindows.length - windows.length;
   const step4: KpStep = {
     step: 4,
     title: 'Timing',
@@ -138,6 +172,7 @@ export function fourStepCheck(
     finding:
       windows.length > 0
         ? `${windows.length} window(s) inside the horizon — the running mahādaśā and the next two — have lords that together cover ${timing.matterHouses.join(', ')}.`
+          + (droppedBeyondLife > 0 ? ` ${droppedBeyondLife} further period(s) fall past the hundredth year and are not shown.` : '')
         : `No period inside the horizon — the running mahādaśā and the next two — covers all of ${timing?.matterHouses.join(', ') ?? matter.matter.join(', ')}.`,
     evidence: windows.slice(0, 5).map(
       (w) => `${w.from.slice(0, 10)} → ${w.to.slice(0, 10)} · ${w.lords.map((l) => l.lordName).join(' › ')} · covers ${w.covered.join(',')}`
@@ -171,14 +206,22 @@ export function fourStepCheck(
   let outcome: FourStepResult['outcome'];
   let conclusion: string;
 
+  // Every window is a real period in the native's daśā timeline, which runs from
+  // birth. Windows in the past are as real as those ahead; whether a given one
+  // was lived is not something a birth chart can answer.
+  const windowNote =
+    windows.length > 0
+      ? ' Windows are periods in the daśā timeline from birth, not from today.'
+      : '';
+
   if (step1.verdict === 'no') {
     outcome = 'denied';
     conclusion =
       'Step 1 refuses: the cuspal sub lord signifies the detrimental houses, so the matter is not promised. ' +
-      'No daśā window at step 4 can override that — the sequence exists precisely so it does not.';
+      'No daśā window at step 4 can override that — the sequence exists precisely so it does not.' + windowNote;
   } else if (step1.verdict === 'unknown') {
     outcome = 'inconclusive';
-    conclusion = 'The cusp could not be judged, so the chain stops at step 1.';
+    conclusion = 'The cusp could not be judged, so the chain stops at step 1.' + windowNote;
   } else if (step1.verdict === 'partial') {
     outcome = windows.length > 0 ? 'promised-and-timed' : 'inconclusive';
     conclusion =

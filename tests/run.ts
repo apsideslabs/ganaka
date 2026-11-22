@@ -18,6 +18,7 @@ import { calculateFullJyotishaChart } from '../lib/jyotisha/calculator';
 import { calculateYoniKuta, calculateNadiKuta, calculateAllAshtakutas, calculateVashyaKuta, yoniScore, YONI_TABLE_FOR_TEST } from '../lib/jyotisha/kuta/ashtakuta-calculator';
 import { evaluateDeeperHoroscopeMatching } from '../lib/jyotisha/kuta/deeper-matching';
 import { calculateKutaMilan } from '../lib/jyotisha/kuta/kuta-engine';
+import { assessStability } from '../lib/jyotisha/stability';
 import { calculateMahendraPorutham, calculateStreeDeerghaPorutham, calculateRajjuPorutham, calculateVedhaPorutham, calculateAllDashakutas } from '../lib/jyotisha/kuta/dashakuta-calculator';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -4259,6 +4260,56 @@ console.log('\n== North vs South scoring ==');
     check(`${r.kutaResults.length}-kuta percentage is within 0-100`,
       r.percentageScore >= 0 && r.percentageScore <= 100, String(r.percentageScore));
   }
+}
+
+/* ---- BIRTH-TIME GRADE AND THE STABILITY BAND ---- */
+
+console.log('\n== Birth-time stability ==');
+{
+  const jobs = {
+    year: 1955, month: 2, day: 24, hour: 19, minute: 15, second: 0,
+    latitude: 37.7749, longitude: -122.4194, timezoneOffsetHours: -8, locationName: 'SF',
+  };
+
+  // AA takes the time as exact: one sample, nothing to search.
+  const aa = assessStability(jobs, 'AA');
+  check('grade AA samples once and searches no band',
+    aa.samples.length === 1 && aa.bandMinutes === 0, String(aa.samples.length));
+  check('grade AA reports everything stable', aa.allStable === true);
+
+  // A searches +/-5: eleven samples.
+  const a = assessStability(jobs, 'A');
+  check('grade A searches +/-5 minutes in one-minute steps',
+    a.bandMinutes === 5 && a.samples.length === 11, `${a.bandMinutes}/${a.samples.length}`);
+  check('every sample carries a lagna and a Moon position',
+    a.samples.every((s) => !!s.lagnaRashiName && !!s.moonNakshatra));
+
+  // B widens to +/-15: thirty-one samples.
+  const b = assessStability(jobs, 'B');
+  check('grade B searches +/-15 minutes', b.bandMinutes === 15 && b.samples.length === 31);
+
+  // A stability item must be self-consistent: stable means every sample agreed.
+  const bad = [...a.items, ...b.items].filter(
+    (i) => i.stable !== (i.agree === i.total) || i.agree > i.total
+  );
+  check('stability items agree with their own counts', bad.length === 0,
+    bad.map((i) => i.label).join(','));
+
+  // A flip must name a real offset inside the band, and a stable item must not.
+  const wrongFlip = a.items.filter(
+    (i) => (i.changesAtMinutes === null) !== i.stable ||
+      (i.changesAtMinutes !== null && Math.abs(i.changesAtMinutes) > a.bandMinutes)
+  );
+  check('a flip is only reported inside the band', wrongFlip.length === 0,
+    wrongFlip.map((i) => i.label).join(','));
+
+  // The verdict must be a sentence a reader can act on.
+  check('the report carries a verdict sentence', typeof a.verdict === 'string' && a.verdict.length > 30);
+
+  // Widening the band can never make something MORE stable.
+  const aStable = a.items.filter((i) => i.stable).length;
+  const bStable = b.items.filter((i) => i.stable).length;
+  check('a wider band never increases stability', bStable <= aStable, `${aStable} -> ${bStable}`);
 }
 
 /* ------------------------------------------------------ EXPORT COMPLETENESS */

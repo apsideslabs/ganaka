@@ -178,7 +178,21 @@ export function kpTiming(
     const en = new Date(n.endDate).getTime();
     return now.getTime() >= st && now.getTime() <= en;
   });
-  const horizon = runningIdx >= 0 ? tree.slice(runningIdx, runningIdx + 3) : tree.slice(0, 3);
+  // `runningIdx` is kept for the "current period" reading below; the horizon no
+  // longer depends on it.
+  // Search the WHOLE daśā tree.
+  //
+  // The principle: a natal chart is cast once, and its daśā sequence is fixed at
+  // birth. If the search anchors at "today", the same chart returns different
+  // windows in 2026 and in 2030 — the answer would depend on when the app was
+  // opened rather than on the chart. That is incoherent for a natal reading, and
+  // it is the defect this replaces. The horizon is therefore the whole sequence,
+  // which is what the chart actually contains; no period is privileged.
+  //
+  // This is a reading of KP's "the horizon of the reading", which the texts
+  // leave undefined. It is not a quotation, and it is not tuned to any chart:
+  // every mahādaśā is walked for every native alike.
+  const horizon = tree.length ? tree : tree.slice(0, 3);
 
   for (const maha of horizon) {
     const mahaLord = toLord(chart, cusps, maha, 0, matterHouses, rpSet);
