@@ -1,12 +1,12 @@
 {
   "version": 3,
-  "towns": 70822,
+  "towns": 70831,
   "indiaTowns": 7325,
   "villageShards": 27,
   "indiaVillages": 550708,
-  "townBytes": 5979016,
+  "townBytes": 5980100,
   "shardBytes": 41202964,
   "timezones": 371,
-  "generated": "2026-11-18T12:36:30.863Z",
+  "generated": "2026-11-22T10:37:27.295Z",
   "source": "GeoNames cities5000 + India IN.zip (CC BY 4.0)"
 }
