@@ -21,21 +21,16 @@ const HomeBirthDetailsPanel = dynamic(
   }
 );
 import {
-  Compass,
   Layers,
   BookOpen,
   ArrowRight,
-  ShieldCheck,
   Calendar,
-  Sparkles,
   Users,
   Orbit,
   Clock,
-  Sun,
-  Moon,
-  CheckCircle2,
 } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/use-translation';
+import { HERO, PROOF_POINTS, BENEFITS, STEPS, LIMITS } from './home-content';
 
 export function HomeView() {
   const { t } = useTranslation();
@@ -72,14 +67,14 @@ export function HomeView() {
 
           {/* Core Title & Epigraph */}
           <div className="space-y-3 pt-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-500/10 border border-amber-600/20 text-[#8C2D19] rounded-full text-xs font-serif font-semibold tracking-wide">
-              <span>{t.hero.epigraph}</span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-stone-900 leading-[1.12]">
-              {t.hero.title}
+            <p className="text-xs font-mono uppercase tracking-[0.18em] text-[#8C2D19]">
+              {HERO.eyebrow}
+            </p>
+            <h1 className="text-stone-900 max-w-4xl">
+              {HERO.title}
             </h1>
-            <p className="text-sm sm:text-base text-stone-600 font-sans leading-relaxed max-w-3xl pt-1">
-              {t.hero.subtitle}
+            <p className="text-base sm:text-lg text-stone-600 leading-relaxed measure">
+              {HERO.subtitle}
             </p>
           </div>
 
@@ -124,49 +119,21 @@ export function HomeView() {
         </div>
       </section>
 
-      {/* 3. FOUNDATIONAL METHODOLOGY BAR (Clean, purposeful architectural pillars) */}
-      <section
-        id="foundational-pillars-strip"
-        className="w-full border-y border-stone-200/80 bg-stone-100/70 py-6"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
-            <div className="flex items-start gap-3.5 p-3">
-              <div className="w-8 h-8 rounded-lg bg-white border border-stone-200 flex items-center justify-center shrink-0 shadow-2xs">
-                <Sun className="w-4 h-4 text-[#8C2D19]" />
+      {/* 3. PROOF BAND — four checkable numbers instead of three adjectives */}
+      <section id="proof-band" className="w-full border-y border-stone-200/80 bg-stone-100/70">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8 sm:py-10">
+          <dl className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-7">
+            {PROOF_POINTS.map((pt) => (
+              <div key={pt.label}>
+                <dd className="font-display text-3xl sm:text-4xl font-bold text-stone-900 tabular-nums tracking-tight">
+                  {pt.value}
+                  {pt.unit ? <span className="text-xl sm:text-2xl align-top ml-0.5">{pt.unit}</span> : null}
+                </dd>
+                <dt className="mt-1 text-[13px] font-semibold text-stone-700">{pt.label}</dt>
+                <p className="mt-1.5 text-[12px] leading-relaxed text-stone-500">{pt.detail}</p>
               </div>
-              <div>
-                <h4 className="font-semibold text-stone-900 font-serif text-sm">Siddhānta Rigor</h4>
-                <p className="text-stone-600 mt-0.5 leading-normal">
-                  Planetary positions calculated strictly without numerical shortcuts or heuristic approximations.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3.5 p-3">
-              <div className="w-8 h-8 rounded-lg bg-white border border-stone-200 flex items-center justify-center shrink-0 shadow-2xs">
-                <Layers className="w-4 h-4 text-[#8C2D19]" />
-              </div>
-              <div>
-                <h4 className="font-semibold text-stone-900 font-serif text-sm">Ṣoḍaśavargas &amp; Bhāva Chalit</h4>
-                <p className="text-stone-600 mt-0.5 leading-normal">
-                  All 16 canonical divisional charts (D1–D60) with customizable house division standards.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3.5 p-3">
-              <div className="w-8 h-8 rounded-lg bg-white border border-stone-200 flex items-center justify-center shrink-0 shadow-2xs">
-                <BookOpen className="w-4 h-4 text-[#8C2D19]" />
-              </div>
-              <div>
-                <h4 className="font-semibold text-stone-900 font-serif text-sm">Traceable Provenance</h4>
-                <p className="text-stone-600 mt-0.5 leading-normal">
-                  Every calculation cites its corresponding Sanskrit shloka from classical treatises.
-                </p>
-              </div>
-            </div>
-          </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -390,6 +357,41 @@ export function HomeView() {
         </div>
       </section>
 
+      {/* 4b. WHAT YOU GET — benefits in the visitor's terms, not the engine's */}
+      <section id="benefits-section" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 section-y">
+        <div className="max-w-2xl">
+          <h2 className="text-stone-900">What you can actually do with it</h2>
+          <p className="mt-3 text-base text-stone-600 leading-relaxed measure">
+            Four things the engine gives you that a printed almanac cannot.
+          </p>
+        </div>
+        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-9">
+          {BENEFITS.map((b) => (
+            <div key={b.title} className="border-t border-stone-300/80 pt-5">
+              <h3 className="text-stone-900">{b.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-stone-600 measure">{b.body}</p>
+              <p className="mt-2.5 text-[11px] font-mono uppercase tracking-wider text-[#8C2D19]">{b.detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4c. HOW IT WORKS — three steps, no jargon */}
+      <section id="how-it-works" className="w-full border-y border-stone-200/80 bg-stone-100/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 section-y">
+          <h2 className="text-stone-900">How it works</h2>
+          <ol className="mt-9 grid grid-cols-1 md:grid-cols-3 gap-8">
+            {STEPS.map((st) => (
+              <li key={st.n}>
+                <span className="font-display text-2xl font-bold text-[#8C2D19]/40 tabular-nums">{st.n}</span>
+                <h3 className="mt-1.5 text-stone-900">{st.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-stone-600">{st.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       {/* 5. AUDITABLE CLASSICAL TREATISE MATRIX */}
       <section
         id="classical-treatises-section"
@@ -463,6 +465,27 @@ export function HomeView() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 5b. HONEST LIMITS — named on the page, not buried in the repo */}
+      <section id="limits-section" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 section-y">
+        <div className="max-w-2xl">
+          <h2 className="text-stone-900">What it does not do</h2>
+          <p className="mt-3 text-base text-stone-600 leading-relaxed measure">
+            Three gaps worth knowing before you rely on anything here.
+          </p>
+        </div>
+        <div className="mt-9 space-y-7 max-w-3xl">
+          {LIMITS.map((l) => (
+            <div key={l.title} className="flex gap-4">
+              <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#8C2D19]/50" />
+              <div>
+                <h3 className="text-stone-900">{l.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{l.body}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

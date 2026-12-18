@@ -1,5 +1,22 @@
 import type { Metadata } from 'next';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
+
+/**
+ * Display face for headings only.
+ *
+ * Body copy stays on the system stack — it renders crisply everywhere and costs
+ * nothing. Headings get a real display face, because a page whose largest text
+ * is the same typeface as its smallest has no focal point, and the eye slides
+ * off it. Self-hosted at build time by next/font, so no runtime request to
+ * Google and no layout shift.
+ */
+const display = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-display',
+  display: 'swap',
+});
 import { SiteHeader } from '@/components/navigation/site-header';
 import { SiteFooter } from '@/components/footer/site-footer';
 
@@ -48,7 +65,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="h-full scroll-smooth">
+    <html lang="en" className={`h-full scroll-smooth ${display.variable}`}>
       <body
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-[#F4F0E7] text-[#171614] font-sans antialiased selection:bg-[#E6DCCE] selection:text-[#8B2F0B]"

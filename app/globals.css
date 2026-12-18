@@ -305,3 +305,48 @@
     --space-fluid:     clamp(0.75rem,   0.60rem + 0.80vw, 1.5rem);
   }
 }
+
+/* ------------------------------------------------------------------
+ * DISPLAY TYPOGRAPHY
+ *
+ * Body copy stays on the system stack. Headings use the display face wired
+ * in app/layout.tsx. The scale is deliberately wide — 30 / 40 / 56px — so the
+ * page has three real levels instead of a single 14px register with a 26px
+ * heading floating above it.
+ * ------------------------------------------------------------------ */
+@layer base {
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.021em;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4.2vw, 3.5rem);   /* 32 -> 56px */
+    line-height: 1.06;
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2.5rem); /* 24 -> 40px */
+    line-height: 1.14;
+    font-weight: 600;
+  }
+
+  h3 {
+    font-size: clamp(1.125rem, 1.5vw, 1.375rem); /* 18 -> 22px */
+    line-height: 1.3;
+    font-weight: 600;
+  }
+}
+
+/* A measure that keeps prose readable rather than letting it run the width
+ * of a 7xl container. */
+@utility measure {
+  max-width: 62ch;
+}
+
+/* Section rhythm: one vertical step, used everywhere, so sections breathe
+ * consistently instead of each component inventing its own padding. */
+@utility section-y {
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+}

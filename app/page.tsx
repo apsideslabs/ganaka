@@ -3,13 +3,13 @@ import type { Metadata } from 'next';
 import { HomeView } from '@/components/home/HomeView';
 
 export const metadata: Metadata = {
-  title: 'Gaṇaka — Classical Jyotiṣa Calculation & Ephemeris Workstation',
+  title: 'Gaṇaka — your Vedic chart, computed to the arcsecond',
   description:
-    'High-precision astronomical calculation engine with VSOP87 ephemerides, authentic Parāśari & Jaimini mechanics, and auditable classical manuscripts.',
+    'Enter a birth time and place. Get sixteen divisional charts, Ṣaḍbala, Aṣṭakavarga and Vimśottarī timelines, each tied to the chapter it follows — plus a check on which readings change if your birth time is a few minutes out.',
   openGraph: {
-    title: 'Gaṇaka — Classical Jyotiṣa Calculation & Ephemeris Workstation',
+    title: 'Gaṇaka — your Vedic chart, computed to the arcsecond',
     description:
-      'High-precision astronomical calculation engine with VSOP87 ephemerides, authentic Parāśari & Jaimini mechanics, and auditable classical manuscripts.',
+      'Enter a birth time and place. Get sixteen divisional charts, Ṣaḍbala, Aṣṭakavarga and Vimśottarī timelines, each tied to the chapter it follows — plus a check on which readings change if your birth time is a few minutes out.',
     type: 'website',
   },
 };
