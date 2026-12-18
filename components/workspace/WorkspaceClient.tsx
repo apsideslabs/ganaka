@@ -1666,11 +1666,28 @@ ${Object.values(chartData.planets)
         </div>
       </div>
 
+      {/* COMMAND BAR — the instrument states its own configuration rather than
+          burying it in a settings panel. */}
+      <div className="command-bar rounded-t-sm">
+        <span className="command-bar-item text-[var(--brass-400)]">Swiss Ephemeris 2.10.03</span>
+        <span className="command-bar-sep">·</span>
+        <span className="command-bar-item">
+          {chartData.meta.ayanamshaType} {chartData.meta.ayanamshaValue.toFixed(4)}°
+        </span>
+        <span className="command-bar-sep">·</span>
+        <span className="command-bar-item">Whole sign</span>
+        <span className="command-bar-sep">·</span>
+        <span className="command-bar-item">JD {chartData.meta.julianDay.toFixed(5)}</span>
+        <span className="ml-auto command-bar-item text-[var(--paper-3)]">
+          {chartData.panchanga.vara.name} · {chartData.panchanga.tithi.name}
+        </span>
+      </div>
+
       {/* 6. STRUCTURED PROFESSIONAL 11-DOMAIN NAVIGATION SYSTEM */}
       <div className="space-y-3">
         {/* Tier 1: 11 Dedicated Domain Navigation Tabs */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-2 shadow-sm">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-11 gap-2">
+        <div className="surface-ink rounded-sm px-2 py-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-11 gap-1.5">
             {NAV_DOMAINS.map((domain) => {
               const Icon = domain.icon;
               const isDomainActive = currentDomain.id === domain.id;
@@ -1679,23 +1696,23 @@ ${Object.values(chartData.planets)
                 <button
                   key={domain.id}
                   onClick={() => selectDomain(domain)}
-                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                  className={`p-2.5 rounded-sm text-left transition-colors cursor-pointer flex flex-col justify-between border ${
                     isDomainActive
-                      ? 'bg-slate-900 border-slate-900 text-white shadow-sm'
-                      : 'bg-slate-50/70 border-slate-200/80 text-slate-600 hover:border-slate-300 hover:bg-slate-100'
+                      ? 'bg-[var(--accent)] border-[var(--accent)] text-[#F6F0E4]'
+                      : 'bg-transparent border-transparent text-[var(--paper-2)] hover:bg-white/5 hover:border-[var(--rule-ink)]'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1.5 w-full">
-                    <Icon className={`w-4 h-4 ${isDomainActive ? 'text-[#D97706]' : 'text-[#8C2D19]'}`} />
+                    <Icon className={`w-3.5 h-3.5 ${isDomainActive ? 'text-[var(--brass-400)]' : 'text-[var(--brass-400)]'}`} />
                     {isDomainActive && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#D97706]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--brass-400)]" />
                     )}
                   </div>
                   <div>
-                    <span className={`text-[13px] font-serif font-bold block leading-snug ${isDomainActive ? 'text-white' : 'text-slate-900'}`}>
+                    <span className={`text-[12px] font-semibold block leading-snug ${isDomainActive ? 'text-[#F6F0E4]' : 'text-[var(--paper-1)]'}`}>
                       {domain.name}
                     </span>
-                    <span className={`text-[12px] block mt-0.5 truncate ${isDomainActive ? 'text-slate-300' : 'text-slate-500'}`}>
+                    <span className={`text-[11px] block mt-0.5 truncate ${isDomainActive ? 'text-[#F6F0E4]/70' : 'text-[var(--paper-3)]'}`}>
                       {domain.shortName}
                     </span>
                   </div>
@@ -1706,7 +1723,7 @@ ${Object.values(chartData.planets)
         </div>
 
         {/* Tier 2: Sub-module Segmented Navigation Bar */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        <div className="bg-[var(--surface-2)] border border-[var(--rule-light)] rounded-sm px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap">
             {currentDomain.subTabs.map((sub) => {
               const SubIcon = sub.icon;
@@ -1716,13 +1733,13 @@ ${Object.values(chartData.planets)
                 <button
                   key={sub.id}
                   onClick={() => setActiveTab(sub.id)}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] font-semibold transition-all whitespace-nowrap cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer border-b-2 ${
                     isSubActive
-                      ? 'bg-[#8C2D19] text-white shadow-xs font-semibold'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      ? 'text-[var(--accent-copper)] border-[var(--accent-copper)] bg-[var(--accent-copper-subtle)]'
+                      : 'text-[var(--ink-text-3)] border-transparent hover:text-[var(--ink-text-1)] hover:bg-[var(--surface-1)]'
                   }`}
                 >
-                  <SubIcon className={`w-3.5 h-3.5 ${isSubActive ? 'text-white' : 'text-[#8C2D19]'}`} />
+                  <SubIcon className={`w-3.5 h-3.5 ${isSubActive ? 'text-[var(--accent-copper)]' : 'text-[var(--ink-text-3)]'}`} />
                   <span>{sub.name}</span>
                   {sub.badge && (
                     <span

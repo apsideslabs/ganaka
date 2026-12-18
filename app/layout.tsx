@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Source_Serif_4, IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 
 /**
@@ -11,10 +11,42 @@ import './globals.css';
  * off it. Self-hosted at build time by next/font, so no runtime request to
  * Google and no layout shift.
  */
-const display = Plus_Jakarta_Sans({
+/**
+ * Three faces, each doing one job.
+ *
+ * Display: Source Serif 4 — an institutional serif, the voice of a printed
+ * report rather than a dashboard title. (Newsreader was the first pick and was
+ * replaced: the research pairs Source Serif 4 with IBM Plex for exactly this
+ * kind of instrument UI.)
+ *
+ * UI: IBM Plex Sans — designed for interfaces and instruments, not a
+ * geometric startup sans. Its slightly condensed forms let dense tables stay
+ * legible at 12–13px, which is most of this app.
+ *
+ * Numerals: IBM Plex Mono — every figure in the workspace is tabular, so
+ * columns of degrees, virūpas and bindus line up instead of drifting.
+ *
+ * All three self-host at build via next/font: no runtime request, no shift.
+ */
+const display = Source_Serif_4({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
   variable: '--font-display',
+  display: 'swap',
+});
+
+const sans = IBM_Plex_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+const mono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-mono',
   display: 'swap',
 });
 import { SiteHeader } from '@/components/navigation/site-header';
@@ -65,7 +97,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`h-full scroll-smooth ${display.variable}`}>
+    <html lang="en" className={`h-full scroll-smooth ${display.variable} ${sans.variable} ${mono.variable}`}>
       <body
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-[#F4F0E7] text-[#171614] font-sans antialiased selection:bg-[#E6DCCE] selection:text-[#8B2F0B]"

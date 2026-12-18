@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/use-translation';
 import { HERO, PROOF_POINTS, BENEFITS, STEPS, LIMITS } from './home-content';
+import { RashiWheel } from '@/components/ui/RashiWheel';
 
 export function HomeView() {
   const { t } = useTranslation();
@@ -47,69 +48,62 @@ export function HomeView() {
         {/* Background Coordinates Grid & Radial Vignette */}
         <GeometricSolarSystemBackground />
 
-        <div className="relative z-10 max-w-5xl mx-auto flex flex-col space-y-6">
-          {/* Header Instrument Status Bar - Clean and Professional */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/80 pb-3.5 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#8C2D19] ring-4 ring-[#8C2D19]/15 animate-pulse" />
-              <span className="font-semibold text-stone-800 tracking-wider uppercase text-xs">
-                {t.hero.statusBarTitle}
-              </span>
-            </div>
-            <div className="flex items-center gap-2.5 text-stone-500 text-xs font-sans">
-              <span className="font-medium text-stone-700">Canonical Siddhāntas</span>
-              <span className="text-stone-300">•</span>
-              <span>16 Ṣoḍaśavargas</span>
-              <span className="text-stone-300">•</span>
-              <span>Sūryodaya Ephemeris</span>
-            </div>
+        <div className="relative z-10 max-w-7xl mx-auto">
+          {/* Instrument status line — a rule with metadata, like a chart header */}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 rule-b pb-3">
+            <span className="panel-head">{t.hero.statusBarTitle}</span>
+            <span className="num text-[11px] text-[var(--ink-text-3)]">
+              Lahiri ayanāṃśa · mean nodes · whole-sign bhāvas
+            </span>
           </div>
 
-          {/* Core Title & Epigraph */}
-          <div className="space-y-3 pt-1">
-            <p className="text-xs font-mono uppercase tracking-[0.18em] text-[#8C2D19]">
-              {HERO.eyebrow}
-            </p>
-            <h1 className="text-stone-900 max-w-4xl">
-              {HERO.title}
-            </h1>
-            <p className="text-base sm:text-lg text-stone-600 leading-relaxed measure">
-              {HERO.subtitle}
-            </p>
-          </div>
+          {/* Two columns: the claim on the left, the wheel on the right.
+              A centred stack is the default shape of every generated landing
+              page; an asymmetric pair is not. */}
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] items-center gap-x-12 gap-y-10 pt-10 sm:pt-14">
+            <div>
+              <p className="panel-head text-[var(--accent)]">{HERO.eyebrow}</p>
+              <h1 className="mt-4 text-[var(--ink-text-1)]">{HERO.title}</h1>
+              <p className="mt-5 text-[1.0625rem] leading-[1.65] text-[var(--ink-text-2)] measure">
+                {HERO.subtitle}
+              </p>
 
-          {/* Quick Action Navigation Bar */}
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <GanakaButton
-              href="#calculate-chart-panel"
-              variant="primary"
-              size="md"
-              id="hero-primary-cta"
-              icon={<ArrowRight className="w-4 h-4" />}
-              iconPosition="right"
-            >
-              {t.hero.ctaEnterDetails}
-            </GanakaButton>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <GanakaButton
+                  href="#calculate-chart-panel"
+                  variant="primary"
+                  size="md"
+                  id="hero-primary-cta"
+                  icon={<ArrowRight className="w-4 h-4" />}
+                  iconPosition="right"
+                >
+                  {t.hero.ctaEnterDetails}
+                </GanakaButton>
+                <GanakaButton
+                  href="/panchanga"
+                  variant="outline"
+                  size="md"
+                  id="hero-panchanga-cta"
+                  loading={navigatingToPanchanga}
+                  onClick={() => setNavigatingToPanchanga(true)}
+                  icon={<Calendar className="w-4 h-4" />}
+                >
+                  {t.hero.ctaViewPanchanga}
+                </GanakaButton>
+                <Link
+                  href="/about"
+                  className="text-[12px] font-semibold text-[var(--ink-text-3)] hover:text-[var(--accent)] underline underline-offset-4 decoration-[var(--rule-strong)] transition-colors"
+                >
+                  {HERO.ctaTertiary}
+                </Link>
+              </div>
+            </div>
 
-            <GanakaButton
-              href="/panchanga"
-              variant="outline"
-              size="md"
-              id="hero-panchanga-cta"
-              loading={navigatingToPanchanga}
-              onClick={() => setNavigatingToPanchanga(true)}
-              icon={<Calendar className="w-4 h-4 text-[#8C2D19]" />}
-            >
-              {t.hero.ctaViewPanchanga}
-            </GanakaButton>
-
-            <Link
-              href="/about"
-              className="text-xs font-mono text-stone-500 hover:text-[#8C2D19] uppercase tracking-wider ml-auto active:scale-95 transition-all select-none flex items-center gap-1"
-            >
-              <span>{t.hero.ctaResearch}</span>
-              <span aria-hidden="true">&rarr;</span>
-            </Link>
+            {/* The wheel: a diagram of the 12 rāśi and 108 padas, drawn from
+                code. Replaces the icon-in-a-circle pattern entirely. */}
+            <div className="justify-self-center lg:justify-self-end shrink-0">
+              <RashiWheel size={330} tone="paper" spin highlightRashi={2} />
+            </div>
           </div>
         </div>
 
@@ -119,18 +113,21 @@ export function HomeView() {
         </div>
       </section>
 
-      {/* 3. PROOF BAND — four checkable numbers instead of three adjectives */}
-      <section id="proof-band" className="w-full border-y border-stone-200/80 bg-stone-100/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8 sm:py-10">
-          <dl className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-7">
+      {/* 3. PROOF BAND — ink surface, brass numerals.
+          This is the first place the page changes register. Without a dark
+          band the eye has nothing to punctuate the scroll. */}
+      <section id="proof-band" className="w-full surface-ink grain">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-12 sm:py-16">
+          <p className="panel-head text-[var(--paper-3)]">Measured, not claimed</p>
+          <dl className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-10">
             {PROOF_POINTS.map((pt) => (
-              <div key={pt.label}>
-                <dd className="font-display text-3xl sm:text-4xl font-bold text-stone-900 tabular-nums tracking-tight">
+              <div key={pt.label} className="border-t border-[var(--rule-ink)] pt-4">
+                <dd className="num-display text-[2.75rem] sm:text-[3.25rem] leading-none text-[var(--brass-400)]">
                   {pt.value}
-                  {pt.unit ? <span className="text-xl sm:text-2xl align-top ml-0.5">{pt.unit}</span> : null}
+                  {pt.unit ? <span className="text-[1.5rem] align-top ml-0.5">{pt.unit}</span> : null}
                 </dd>
-                <dt className="mt-1 text-[13px] font-semibold text-stone-700">{pt.label}</dt>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-stone-500">{pt.detail}</p>
+                <dt className="mt-2.5 text-[13px] font-semibold text-[var(--paper-1)]">{pt.label}</dt>
+                <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--paper-3)]">{pt.detail}</p>
               </div>
             ))}
           </dl>
@@ -360,32 +357,34 @@ export function HomeView() {
       {/* 4b. WHAT YOU GET — benefits in the visitor's terms, not the engine's */}
       <section id="benefits-section" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 section-y">
         <div className="max-w-2xl">
-          <h2 className="text-stone-900">What you can actually do with it</h2>
+          <p className="panel-head text-[var(--accent)]">Capability</p>
+          <h2 className="mt-3 text-[var(--ink-text-1)]">What you can actually do with it</h2>
           <p className="mt-3 text-base text-stone-600 leading-relaxed measure">
             Four things the engine gives you that a printed almanac cannot.
           </p>
         </div>
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-9">
           {BENEFITS.map((b) => (
-            <div key={b.title} className="border-t border-stone-300/80 pt-5">
-              <h3 className="text-stone-900">{b.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-stone-600 measure">{b.body}</p>
-              <p className="mt-2.5 text-[11px] font-mono uppercase tracking-wider text-[#8C2D19]">{b.detail}</p>
+            <div key={b.title} className="rule-t pt-5">
+              <h3 className="text-[var(--ink-text-1)]">{b.title}</h3>
+              <p className="mt-2 text-[15px] leading-[1.6] text-[var(--ink-text-2)] measure">{b.body}</p>
+              <p className="num mt-3 text-[11px] uppercase tracking-[0.1em] text-[var(--accent)]">{b.detail}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* 4c. HOW IT WORKS — three steps, no jargon */}
-      <section id="how-it-works" className="w-full border-y border-stone-200/80 bg-stone-100/60">
+      <section id="how-it-works" className="w-full surface-ink-deep grain">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 section-y">
-          <h2 className="text-stone-900">How it works</h2>
+          <p className="panel-head text-[var(--paper-3)]">Three steps</p>
+          <h2 className="mt-3 text-[var(--paper-1)]">How it works</h2>
           <ol className="mt-9 grid grid-cols-1 md:grid-cols-3 gap-8">
             {STEPS.map((st) => (
               <li key={st.n}>
-                <span className="font-display text-2xl font-bold text-[#8C2D19]/40 tabular-nums">{st.n}</span>
-                <h3 className="mt-1.5 text-stone-900">{st.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-stone-600">{st.body}</p>
+                <span className="num-display text-[2rem] text-[var(--brass-500)]">{st.n}</span>
+                <h3 className="mt-2 text-[var(--paper-1)]">{st.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--paper-2)]">{st.body}</p>
               </li>
             ))}
           </ol>
@@ -471,7 +470,8 @@ export function HomeView() {
       {/* 5b. HONEST LIMITS — named on the page, not buried in the repo */}
       <section id="limits-section" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 section-y">
         <div className="max-w-2xl">
-          <h2 className="text-stone-900">What it does not do</h2>
+          <p className="panel-head text-[var(--accent)]">Limits</p>
+          <h2 className="mt-3 text-[var(--ink-text-1)]">What it does not do</h2>
           <p className="mt-3 text-base text-stone-600 leading-relaxed measure">
             Three gaps worth knowing before you rely on anything here.
           </p>
@@ -481,8 +481,8 @@ export function HomeView() {
             <div key={l.title} className="flex gap-4">
               <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#8C2D19]/50" />
               <div>
-                <h3 className="text-stone-900">{l.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{l.body}</p>
+                <h3 className="text-[var(--ink-text-1)]">{l.title}</h3>
+                <p className="mt-1.5 text-[15px] leading-[1.6] text-[var(--ink-text-2)]">{l.body}</p>
               </div>
             </div>
           ))}
@@ -490,17 +490,17 @@ export function HomeView() {
       </section>
 
       {/* 6. BOTTOM WORKSTATION LAUNCH BANNER */}
-      <section
-        id="explore-invitation"
-        className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-12 sm:py-16"
-      >
-        <div className="p-8 sm:p-10 bg-gradient-to-br from-stone-900 via-stone-850 to-stone-900 text-stone-100 rounded-2xl shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border border-stone-800">
+      <section id="explore-invitation" className="w-full surface-ink-deep grain">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-14 sm:py-20 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <div className="max-w-2xl space-y-1.5">
-            <h2 className="text-xl sm:text-2xl font-serif font-bold text-white tracking-tight">
-              Interactive Jyotiṣa Workstation
+            <p className="panel-head text-[var(--paper-3)]">The workspace</p>
+            <h2 className="mt-3 text-[var(--paper-1)]">
+              Sixteen charts, every table, one console
             </h2>
-            <p className="text-xs sm:text-sm text-stone-300 font-sans leading-relaxed">
-              Complete computational environment with 16 divisional charts, live planetary positions, Viṃśottarī timelines, and comprehensive astronomical tables.
+            <p className="mt-3 text-[15px] leading-[1.6] text-[var(--paper-2)] measure">
+              Divisional charts to D60, Ṣaḍbala in six components, Sarvāṣṭakavarga,
+              Viṃśottarī and Jaimini timelines, Pañcāṅga, Muhūrta and matching — all
+              computed from one birth moment, all exportable as raw data.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">

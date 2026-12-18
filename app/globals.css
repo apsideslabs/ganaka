@@ -11,9 +11,103 @@
     --text-muted: #847E72;
     --border-subtle: #DCD5C6;
     --border-strong: #BCB4A4;
-    --accent-copper: #8B2F0B;
-    --accent-copper-hover: #732609;
-    --accent-copper-subtle: #F1E9DF;
+    /* Accent: neel indigo, not copper.
+     *
+     * Copper-on-cream is the 2025-26 generated-UI cluster — the successor to
+     * indigo-on-white, which was the 2023 one. Moving off it is not a taste
+     * preference; it is stepping off a documented default. Indigo is also the
+     * traditional neel of Indian manuscript painting, and it survives being
+     * used at 1px, which copper does not.
+     *
+     * Variable names kept as --accent-copper so the 38 panel components that
+     * reference them do not break; the values are what changed. */
+    --accent-copper: #2E3F6E;        /* 8.86:1 on paper */
+    --accent-copper-hover: #22305A;  /* 11.09:1 */
+    --accent-copper-subtle: #E3E6EE;
+    --accent: #2E3F6E;
+    --accent-tint: #E3E6EE;
+
+    /* ----------------------------------------------------------------
+     * DARK SURFACES
+     *
+     * The page had no dark surface anywhere: one flat cream from top to
+     * bottom, with white cards on it. That is why it read as a document
+     * rather than a page — nothing ever changes register. These three
+     * levels let a section commit to ink, which is what gives the eye a
+     * place to rest and the page its rhythm.
+     * ---------------------------------------------------------------- */
+    --ink-900: #1C0A06;   /* deepest — footer, closing band */
+    --ink-800: #2A1109;   /* primary dark section */
+    --ink-700: #3A1A0F;   /* raised surface on ink */
+    --ink-600: #4E2517;   /* hairline on ink */
+
+    /* Brass. Used only for numerals and rules on ink — never for body text. */
+    --brass-500: #8C6520;  /* 4.87:1 on raised — safe as text */
+    --brass-400: #C79A3E;  /* 7.28:1 on night — night and plates only */
+    --brass-300: #E8D08A;
+    --brass-tint: #F3EAD6;
+    --brass-ink: #0F0603; /* text on a brass fill */
+
+    /* Semantic — astrology needs auspicious / inauspicious / neutral and the
+     * rest of the UI had no vocabulary for it, so every verdict rendered in
+     * the same copper. */
+    /* Astrology has three verdict states and the UI had one colour for all
+     * of them, so a dosha and a blessing rendered identically.
+     *
+     * ashubha is deliberately NOT the same hue as a form error: a validation
+     * message must not read as a bad dasha. */
+    --sema-subha: #3F6B33;      /* auspicious   5.41:1 */
+    --sema-subha-bg: #E7EEDF;
+    --sema-ashubha: #A93426;    /* inauspicious 5.67:1 */
+    --sema-ashubha-bg: #F6E3DE;
+    --sema-madhya: #6B6154;     /* neutral      5.25:1 */
+    --sema-madhya-bg: #EBE5D9;
+
+    /* Surface ramp for light areas, four steps so nesting reads. */
+    --surface-0: #F2EDE3;  /* canvas */
+    --surface-1: #F8F4EC;  /* alternating band */
+    --surface-2: #FCFAF6;  /* card */
+    --surface-3: #FFFFFF;  /* raised */
+
+    /* Text on light, three steps. */
+    --ink-text-1: #17120D;
+    --ink-text-2: #4A4239;
+    --ink-text-3: #7A7264;
+
+    /* Text on ink, three steps. */
+    --paper-1: #F6F0E4;
+    --paper-2: #C9BCA6;
+    --paper-3: #8E8271;
+
+    /* Rules. A 1px rule is a design element; a full border box is not. */
+    --rule-light: #E0D7C6;
+    --rule-strong: #C4B9A4;
+    --rule-ink: #4E2517;
+
+    /* Radius ladder. One uniform 12-16px radius on every button, card, input
+     * and modal regardless of size or function is the loudest tell in a
+     * generated interface. Four steps, and a cap at 4px. */
+    --radius-0: 0px;   /* tables, plates, tab bars */
+    --radius-1: 2px;   /* inputs, buttons */
+    --radius-2: 3px;   /* panels */
+    --radius-3: 4px;   /* modals — ceiling */
+    --radius-full: 999px; /* status dots only */
+
+    /* Remap Tailwind's own radius scale.
+     *
+     * One uniform 12-16px radius on every button, card, input and modal,
+     * regardless of size or function, is the loudest tell in a generated
+     * interface. Rather than editing 38 panel components by hand, the scale
+     * itself is capped here: `rounded-xl` and `rounded-2xl` now render at
+     * 3-4px everywhere, so the whole workspace flattens at once. */
+    --radius-xs: 1px;
+    --radius-sm: 2px;
+    --radius-md: 2px;
+    --radius-lg: 3px;
+    --radius-xl: 3px;
+    --radius-2xl: 4px;
+    --radius-3xl: 4px;
+    --radius-4xl: 4px;
   }
 
   html {
@@ -349,4 +443,178 @@
  * consistently instead of each component inventing its own padding. */
 @utility section-y {
   padding-block: clamp(3rem, 6vw, 5.5rem);
+}
+
+/* ==================================================================
+ * SURFACES
+ *
+ * Three named surfaces instead of a border on every card. A section that
+ * commits to ink, one that stays on paper, and one raised on paper. The
+ * alternation is what gives the page depth.
+ * ================================================================== */
+@utility surface-paper {
+  background-color: var(--surface-0);
+  color: var(--ink-text-1);
+}
+
+@utility surface-paper-alt {
+  background-color: var(--surface-1);
+  color: var(--ink-text-1);
+}
+
+@utility surface-ink {
+  background-color: var(--ink-800);
+  color: var(--paper-1);
+}
+
+@utility surface-ink-deep {
+  background-color: var(--ink-900);
+  color: var(--paper-1);
+}
+
+/* A hairline rule that reads as typographic, not as a component border. */
+@utility rule-t {
+  border-top: 1px solid var(--rule-light);
+}
+
+@utility rule-b {
+  border-bottom: 1px solid var(--rule-light);
+}
+
+@utility rule-ink {
+  border-color: var(--rule-ink);
+}
+
+/* ------------------------------------------------------------------
+ * NUMERALS
+ *
+ * Tabular figures everywhere a number can be compared, so columns line
+ * up. Brass on ink, ink on paper.
+ * ------------------------------------------------------------------ */
+@utility num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@utility num-display {
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+/* ------------------------------------------------------------------
+ * VERDICT CHIPS
+ *
+ * Astrology has three states and the UI had one colour for all of them.
+ * ------------------------------------------------------------------ */
+@utility chip-subha {
+  background-color: var(--sema-subha-bg);
+  color: var(--sema-subha);
+  border: 1px solid color-mix(in srgb, var(--sema-subha) 22%, transparent);
+}
+
+@utility chip-ashubha {
+  background-color: var(--sema-ashubha-bg);
+  color: var(--sema-ashubha);
+  border: 1px solid color-mix(in srgb, var(--sema-ashubha) 22%, transparent);
+}
+
+@utility chip-madhya {
+  background-color: var(--sema-madhya-bg);
+  color: var(--sema-madhya);
+  border: 1px solid color-mix(in srgb, var(--sema-madhya) 22%, transparent);
+}
+
+/* ------------------------------------------------------------------
+ * PANEL — the workspace primitive
+ *
+ * A panel is not a floating card. It sits on the surface with a rule on
+ * top and a small caps label, like a section of a printed table. That is
+ * the difference between a report and a dashboard.
+ * ------------------------------------------------------------------ */
+@utility panel {
+  background-color: var(--surface-2);
+  border-top: 2px solid var(--accent-copper);
+}
+
+@utility panel-head {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-text-3);
+}
+
+/* Slow rotation for the wheel, and off under reduced-motion. */
+@keyframes rashi-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.rashi-wheel-spin {
+  animation: rashi-spin 240s linear infinite;
+  transform-origin: 50% 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rashi-wheel-spin { animation: none; }
+}
+
+/* ------------------------------------------------------------------
+ * PAPER GRAIN
+ *
+ * Flat colour is the tell. Every printed surface has tooth, and a large
+ * ink block with no texture reads as a CSS background rather than as
+ * something printed. This is an inline SVG turbulence filter — no image
+ * request, no asset to load, about 300 bytes.
+ * ------------------------------------------------------------------ */
+@utility grain {
+  position: relative;
+}
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* A brass hairline used to separate stacked sections on ink. */
+@utility rule-brass {
+  border-top: 1px solid color-mix(in srgb, var(--brass-500) 38%, transparent);
+}
+
+/* ------------------------------------------------------------------
+ * COMMAND BAR
+ *
+ * An instrument states its configuration permanently rather than hiding it
+ * in a settings panel. 40px, mono, one line: ephemeris, ayanāṃśa, house
+ * system, clock. This is the cheapest thing that makes a page read as a
+ * tool instead of a site.
+ * ------------------------------------------------------------------ */
+@utility command-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 40px;
+  padding-inline: 0.875rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background-color: var(--ink-900);
+  color: var(--paper-2);
+  border-bottom: 1px solid var(--rule-ink);
+}
+
+@utility command-bar-item {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility command-bar-sep {
+  color: var(--ink-600);
+  user-select: none;
 }
