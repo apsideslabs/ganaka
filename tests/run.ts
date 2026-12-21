@@ -1219,6 +1219,20 @@ console.log('\n== Exports carry calculation, not prediction ==');
 
   check('doshas are still exported',
     Array.isArray(e.chart.doshas.evaluatedDoshas) && e.chart.doshas.evaluatedDoshas.length > 0);
+  // A dosha that did not form is the engine checking something, not a fact
+  // about the chart. It must not be in the export.
+  check('doshas that did not form are not exported',
+    e.chart.doshas.evaluatedDoshas.every((d: any) => d.formationStatus !== 'Not Formed'),
+    String(e.chart.doshas.evaluatedDoshas.length));
+  check('the export counts what it evaluated and what formed',
+    typeof e.chart.doshas.evaluated === 'number' && typeof e.chart.doshas.formed === 'number',
+    `${e.chart.doshas.evaluated}/${e.chart.doshas.formed}`);
+  // The rule machinery must not travel with the verdict.
+  check('dosha engine fields are stripped',
+    e.chart.doshas.evaluatedDoshas.every((d: any) =>
+      d.variants === undefined && d.evaluatedConditions === undefined &&
+      d.definition === undefined && d.formationReason === undefined),
+    JSON.stringify(Object.keys(e.chart.doshas.evaluatedDoshas[0] ?? {})));
   check('dosha remedies are stripped',
     e.chart.doshas.evaluatedDoshas.every((d: any) => !('remedies' in d)));
   check('dosha effects prose is stripped',
@@ -2253,8 +2267,11 @@ console.log('\n== Export carries no verse and no verdict ==');
     (e.chart.yogas || []).every((y: any) => typeof y.sourceText === 'string'));
   check('doshas still carry their status',
     (e.chart.doshas.evaluatedDoshas || []).every((d: any) => typeof d.formationStatus === 'string'));
-  check('doshas still carry their rule definition',
-    (e.chart.doshas.evaluatedDoshas || []).every((d: any) => typeof d.definition === 'string'));
+  // Inverted deliberately. The definition is the rule the engine applied; it is
+  // not a fact about the chart, and carrying it for every dosa — including the
+  // ones that never formed — is what made this export unreadable.
+  check('doshas do NOT carry the rule definition',
+    (e.chart.doshas.evaluatedDoshas || []).every((d: any) => d.definition === undefined));
 
   // The things the reader actually needs are all present.
   const REQUIRED = ['avakahada', 'kp', 'kpAspects', 'kpFourStep', 'extendedDashas',

@@ -25,7 +25,6 @@ import { fourStepForAll } from '@/lib/kp/four-step';
 import { calculateKpAspects } from '@/lib/kp/aspects';
 import { housesSignified } from '@/lib/kp/significators';
 import { calculateNavaTara, taraToday } from '@/lib/jyotisha/navatara';
-import { siddhanticResiduals } from '@/lib/astronomy/siddhantic';
 import { noRemedyReason } from '@/lib/doshas/classical-remedies';
 import { evaluateAllNeechaBhanga } from '@/lib/jyotisha/neechabhanga';
 import { assessTimeSensitivity } from '@/lib/jyotisha/time-sensitivity';
@@ -153,7 +152,6 @@ export interface GanakaChartExport {
   /** How far the chart moves when the birth time is nudged — the birth-time uncertainty. */
   timeSensitivity: Record<string, unknown>;
   /** Sūrya Siddhānta against the modern ephemeris, graha by graha. */
-  siddhanticResiduals: Array<Record<string, unknown>>;
   /** The Navatara chakra. */
   navatara: Record<string, unknown>;
   /** KP aspects — graha to graha, graha to cusp, and rasi drishti. */
@@ -253,6 +251,45 @@ const STRIP_KEYS = new Set([
   'reading',             // vimshopaka interpretation
   'dhairyaDescription',  // sade-sati prediction prose
 ]);
+
+/**
+ * A doṣa as the chart produced it, not as the engine evaluated it.
+ *
+ * The evaluation record — every condition tested, the rule variants, the
+ * definition, the source reference — is how the engine reached its answer. It is
+ * not a fact about the chart, and it is what made this export unreadable: on a
+ * typical chart 40 of 43 doṣas are ones that did NOT form, and each was still
+ * carrying its full rule set, its Sanskrit names and every condition it failed.
+ *
+ * Kept: what formed, how severe, which planets and houses were involved, any
+ * exception that applied, and the remedy.
+ * Dropped: the machinery that produced that verdict.
+ */
+const DOSHA_ENGINE_FIELDS = new Set([
+  'variants',
+  'evaluatedConditions',
+  'conditionsMet',
+  'formationReason',
+  'definition',
+  'classicalStatus',
+  'primarySource',
+  'relevantFactors',
+  'transliteration',
+  'alternateNames',
+  'subcategory',
+  'evaluationTrace',
+  'conditionResults',
+  'rulesEvaluated',
+]);
+
+function projectDosha(d: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const k of Object.keys(d || {})) {
+    if (DOSHA_ENGINE_FIELDS.has(k)) continue;
+    out[k] = (d as any)[k];
+  }
+  return out;
+}
 
 /**
  * Recursively drop verse and interpretation keys.
@@ -409,10 +446,18 @@ function buildChartExportUncached(chart: JyotishaChart, opts: ExportOptions = {}
       ashtakavarga: plain(chart.ashtakavarga),
       shadbala: plain(chart.shadbala),
       yogas: plain((chart.yogas || []).map(stripPrediction)),
-      doshas: plain({
-        ...(chart.doshas as any),
-        evaluatedDoshas: ((chart.doshas as any)?.evaluatedDoshas || []).map(stripPrediction),
-      }),
+      doshas: (() => {
+        // A doṣa that did not form is a record of the engine checking something,
+        // not a fact about the chart. Only what formed is exported, and only the
+        // verdict — not the rule set that produced it.
+        const all: any[] = (chart.doshas as any)?.evaluatedDoshas || [];
+        const formed = all.filter((d) => d?.formationStatus && d.formationStatus !== 'Not Formed');
+        return plain({
+          evaluated: all.length,
+          formed: formed.length,
+          evaluatedDoshas: formed.map((d) => projectDosha(stripPrediction(d))),
+        });
+      })(),
       jaimini: plain(chart.jaimini),
       specialPoints: plain(chart.specialPoints),
     },
@@ -672,14 +717,10 @@ function buildExtendedSections(chart: JyotishaChart, depth: number) {
     );
   }, {});
 
-  const residuals = safe(() => {
-    const modern: Record<string, number> = {};
-    for (const [k, v] of Object.entries(chart.planets as any)) {
-      const lon = (v as any)?.siderealLongitude;
-      if (typeof lon === 'number') modern[k] = lon;
-    }
-    return siddhanticResiduals(chart.meta.julianDay, modern);
-  }, []);
+  /* siddhanticResiduals removed from the export: that table compares this
+   * engine against classical siddhanta values, which is validation of the
+   * engine, not a fact about the chart. */
+
 
   const navatara = safe(() => {
     const n = calculateNavaTara(chart);
@@ -1038,7 +1079,7 @@ function buildExtendedSections(chart: JyotishaChart, depth: number) {
     relationships, dispositorRelations, attributes, sayana, bhavaSpasht,
     drishti, sudarshana, eclipses, bhavaChalit, angles, doubleTransit, argala, kp,
     avakahada, transits, matchingData,
-    avasthas, mrityuBhaga, nadi, navatara, neechaBhanga, remedies, timeSensitivity, siddhanticResiduals: residuals, kpAspects, kpFourStep,
+    avasthas, mrityuBhaga, nadi, navatara, neechaBhanga, remedies, timeSensitivity, kpAspects, kpFourStep,
   });
 }
 
